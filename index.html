@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ka">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday NINI</title>
+
+    <style>
+        /* მთავარი სტილები */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: #0d0d0d;
+            color: white;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 500px;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* ეკრანების განლაგება */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease-in-out;
+            background-color: #0d0d0d;
+        }
+
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* ტექსტების სტილი */
+        .pink-text {
+            color: #ff66b2;
+            text-shadow: 0 0 15px #ff66b2;
+            font-size: 2.5rem;
+            margin: 10px 0;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        #countdown-number {
+            font-size: 8rem;
+        }
+
+        /* ანიმაციები */
+        .fade-text {
+            opacity: 0;
+            animation: fadeIn 1s forwards;
+        }
+
+        .delay-1 {
+            animation-delay: 1s;
+        }
+
+        .delay-2 {
+            animation-delay: 2s;
+        }
+
+        .delay-3 {
+            animation-delay: 3s;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .heart-icon {
+            font-size: 3rem;
+            color: #ff66b2;
+            margin-top: 10px;
+        }
+
+        /* --- 3D წიგნის დიზაინი და გვერდები --- */
+        .book-container {
+            width: 320px;
+            height: 420px;
+            perspective: 1200px;
+            /* ქმნის 3D სივრცის შეგრძნებას */
+            position: relative;
+        }
+
+        .book {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            box-shadow: 0 0 30px rgba(255, 102, 178, 0.3);
+            border-radius: 15px;
+        }
+
+        /* წიგნის თითოეული ფურცელი */
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            transform-origin: left center;
+            /* გადაშლა ხდება მარცხენა კიდიდან */
+            transform-style: preserve-3d;
+            transition: transform 1s cubic-bezier(0.645, 0.045, 0.355, 1);
+            z-index: 5;
+            cursor: pointer;
+        }
+
+        /* გვერდების წინა და უკანა მხარეები */
+        .front,
+        .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            /* მალავს უკანა მხარეს როცა ტრიალდება */
+            background-color: white;
+            color: black;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #ff66b2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 3px 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .back {
+            transform: rotateY(180deg);
+            /* უკანა მხარე წინასწარ შემოტრიალებულია */
+            background-color: #fff0f5;
+        }
+
+        /* წიგნის ყდა (პირველი გვერდი) */
+        .cover-front {
+            background: linear-gradient(135deg, #ff66b2, #ff3385);
+            color: white;
+        }
+
+        /* გადაშლილი გვერდის კლასი (ემატება JavaScript-ით) */
+        .page.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        /* ტექსტები წიგნში */
+        .card-title {
+            font-family: 'Brush Script MT', cursive, sans-serif;
+            font-size: 2rem;
+            color: #ff3385;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .cover-title {
+            color: white;
+            font-size: 2.4rem;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-text {
+            font-style: italic;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            color: #444;
+            text-align: center;
+        }
+
+        /* ფოტოების ჩარჩოების ახალი სტილი წიგნისთვის */
+        .photo-box {
+            width: 180px;
+            height: 220px;
+            border: 3px solid #ff66b2;
+            border-radius: 12px;
+            overflow: hidden;
+            background-color: #f0f0f0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .photo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .hint-text {
+            font-size: 0.75rem;
+            color: #ff3385;
+            margin-top: 15px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 0.5;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0.5;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="app">
+        <div id="countdown-screen" class="screen">
+            <h1 id="countdown-number" class="pink-text">3</h1>
+        </div>
+
+        <div id="greeting-screen" class="screen hidden">
+            <h1 class="fade-text pink-text">HAPPY</h1>
+            <h1 class="fade-text delay-1 pink-text">BIRTHDAY</h1>
+            <h1 class="fade-text delay-2 pink-text">NINI</h1>
+            <div class="fade-text delay-3 heart-icon">❤️</div>
+        </div>
+
+        <div id="card-screen" class="screen hidden">
+            <div class="book-container">
+                <div class="book">
+
+                    <div class="page" id="p1">
+                        <div class="front cover-front">
+                            <h2 class="card-title cover-title">Happy Birthday Gavash!</h2>
+                            <div class="heart-icon" style="color: white;">🎁</div>
+                            <p class="hint-text" style="color: white; font-weight: bold;">დააჭირე გადასაშლელადო...</p>
+                        </div>
+                        <div class="back">
+                            <h2 class="card-title">My Love</h2>
+                            <div class="photo-box">
+                                <img src="aerop.jpg" alt="Photo 1">
+                            </div>
+                            <p class="hint-text">კიდევ დააჭირე ✨</p>
+                        </div>
+                    </div>
+
+                    <div class="page" id="p2">
+                        <div class="front">
+                            <h2 class="card-title">Memories</h2>
+                            <div class="photo-box">
+                                <img src="game.jpg" alt="Photo 2">
+                            </div>
+                        </div>
+                        <div class="back">
+                            <h2 class="card-title">Together</h2>
+                            <div class="photo-box">
+                                <img src="pale.jpg" alt="Photo 3">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="page" id="p3">
+                        <div class="front">
+                            <h2 class="card-title">Every Moment</h2>
+                            <div class="photo-box">
+                                <img src="vale.jpg" alt="Photo 4">
+                            </div>
+                        </div>
+                        <div class="back" style="background: linear-gradient(135deg, #fff0f5, #ffe4e1);">
+                            <h2 class="card-title">Forever Yours</h2>
+                            <p class="card-text">"As long as you're smiling, I'm happy. Stay happy, my love!"</p>
+                            <div class="heart-icon">💖</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            let count = 3;
+            const countdownEl = document.getElementById('countdown-number');
+            const countdownScreen = document.getElementById('countdown-screen');
+            const greetingScreen = document.getElementById('greeting-screen');
+            const cardScreen = document.getElementById('card-screen');
+
+            // უკუთვლის ფუნქცია
+            const timer = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdownEl.innerText = count;
+                } else {
+                    clearInterval(timer);
+
+                    // ეკრანების გადართვა
+                    countdownScreen.classList.add('hidden');
+                    greetingScreen.classList.remove('hidden');
+
+                    // 5 წამის შემდეგ წიგნის გამოჩენა
+                    setTimeout(() => {
+                        greetingScreen.classList.add('hidden');
+                        cardScreen.classList.remove('remove', 'hidden');
+                    }, 5000);
+                }
+            }, 1000);
+
+            // წიგნის ფურცლების გადაშლის ლოგიკა
+            const pages = document.querySelectorAll('.page');
+
+            pages.forEach((page, index) => {
+                // ვალაგებთ ფურცლებს Z-ინდექსით, რომ წინა გვერდები ზემოდან მოექცეს
+                page.style.zIndex = pages.length - index;
+
+                page.addEventListener('click', (e) => {
+                    // თუ გვერდი უკვე გადაშლილია, ვაბრუნებთ უკან
+                    if (page.classList.contains('flipped')) {
+                        page.classList.remove('flipped');
+                        // ვაბრუნებთ ძველ z-index-ს მცირე დაგვიანებით
+                        setTimeout(() => {
+                            page.style.zIndex = pages.length - index;
+                        }, 500);
+                    } else {
+                        // გადავშლით გვერდს
+                        page.classList.add('flipped');
+                        // გადაშლის შემდეგ ვწევთ z-index-ს უკან, რომ მომდევნო გვერდზე დაწკაპუნება გახდეს შესაძლებელი
+                        setTimeout(() => {
+                            page.style.zIndex = index + 1;
+                        }, 500);
+                    }
+                });
+            });
+        });
+    </script>
+
+</body>
+
+</html>
